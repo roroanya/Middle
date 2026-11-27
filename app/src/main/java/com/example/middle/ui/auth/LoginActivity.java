@@ -1,0 +1,105 @@
+package com.example.middle.ui.auth;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.middle.R;
+import com.example.middle.AppData;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+public class LoginActivity extends AppCompatActivity {
+
+    TextInputLayout tilEmail, tilSandi;
+    TextInputEditText edtEmail, edtSandi;
+    Button btnMasuk;
+    TextView txtDaftar;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_login);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        tilEmail = findViewById(R.id.tilEmail);
+        tilSandi = findViewById(R.id.tilSandi);
+        edtEmail = findViewById(R.id.edtEmail);
+        edtSandi = findViewById(R.id.edtSandi);
+        btnMasuk = findViewById(R.id.btnMasuk);
+        txtDaftar = findViewById(R.id.txtDaftar);
+
+        btnMasuk.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prosesLogin();
+            }
+        });
+
+        txtDaftar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent in = new Intent(LoginActivity.this, RegisterActivity.class);
+                startActivityForResult(in, 1000);
+            }
+        });
+    }
+
+    private void prosesLogin() {
+        String email = edtEmail.getText().toString().trim().toLowerCase();
+        String sandi = edtSandi.getText().toString();
+
+        tilEmail.setError(null);
+        tilSandi.setError(null);
+
+        boolean valid = true;
+        if (email.isEmpty()) {
+            tilEmail.setError("Email tidak boleh kosong");
+            valid = false;
+        }
+        if (sandi.isEmpty()) {
+            tilSandi.setError("Kata sandi tidak boleh kosong");
+            valid = false;
+        }
+        if (!valid) {
+            return;
+        }
+
+        // Sementara cek ke AppData. Nanti diganti AkunRepository (SQLite).
+        String[] data = AppData.akun.get(email);
+        if (data == null || !data[1].equals(sandi)) {
+            tilSandi.setError("Email atau kata sandi salah");
+            return;
+        }
+
+        Toast.makeText(this, "Selamat datang, " + data[0], Toast.LENGTH_SHORT).show();
+        // TODO: pindah ke MainActivity (ui/main) setelah dibuat
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 1000 && resultCode == RESULT_OK && data != null) {
+            // Akun baru dari Register: isi email otomatis, lalu minta kata sandi
+            edtEmail.setText(data.getStringExtra("email"));
+            edtSandi.setText("");
+            edtSandi.requestFocus();
+            Toast.makeText(this, "Akun dibuat, silakan masuk", Toast.LENGTH_SHORT).show();
+        }
+    }
+}

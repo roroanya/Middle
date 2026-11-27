@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Middle</string>
+    <string name="tagline">Ketemu di tengah, adil untuk semua.</string>
+    <string name="memuat">Memuat... %1$d</string>
+    <string name="buat_akun">Buat Akun</string>
+    <string name="sub_daftar">Daftar untuk mulai mencari titik temu</string>
+    <string name="hint_nama">Nama lengkap</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_sandi">Kata sandi (min. 6 karakter)</string>
+    <string name="hint_ulangi">Ulangi kata sandi</string>
+    <string name="daftar">Daftar</string>
+    <string name="kembali">Kembali</string>
+    <string name="hint_sandi_login">Kata sandi</string>
+    <string name="masuk">Masuk</string>
+    <string name="belum_punya_akun">Belum punya akun?</string>
+</resources>
