@@ -34,4 +34,6 @@
     <string name="terapkan">Terapkan</string>
     <string name="hapus_orang">Hapus Orang Ini</string>
     <string name="reset">Reset</string>
+    <string name="info_belum_pilih">Belum ada stasiun dipilih</string>
+    <string name="info_petunjuk">Cari stasiun atau ketuk titik di peta</string>
 </resources>

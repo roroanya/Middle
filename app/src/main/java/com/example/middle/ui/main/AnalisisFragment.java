@@ -8,7 +8,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
@@ -18,6 +17,13 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.app.Activity;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -35,6 +41,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.function.Consumer;
 
 public class AnalisisFragment extends Fragment {
 
@@ -133,15 +144,23 @@ public class AnalisisFragment extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         View isi = getLayoutInflater().inflate(R.layout.dialog_tambah_orang, null);
 
+        ImageButton btnTutup = isi.findViewById(R.id.btnTutup);
         TextInputLayout tilNama = isi.findViewById(R.id.tilNama);
         TextInputLayout tilStasiun = isi.findViewById(R.id.tilStasiun);
         EditText edtNama = isi.findViewById(R.id.edtNama);
         AutoCompleteTextView edtTipe = isi.findViewById(R.id.edtTipe);
         AutoCompleteTextView edtStasiun = isi.findViewById(R.id.edtStasiun);
+        TextView txtNamaStasiun = isi.findViewById(R.id.txtNamaStasiun);
+        TextView txtKoordinat = isi.findViewById(R.id.txtKoordinat);
+        WebView webPeta = isi.findViewById(R.id.webPeta);
         Button btnSelesai = isi.findViewById(R.id.btnSelesai);
 
         final Orang lama = posisi >= 0 ? daftarOrang.get(posisi) : null;
         final String[] tipeSekarang = {lama != null ? lama.tipe : DataStasiun.TIPE[0]};
+        final DataStasiun.Stasiun[] terpilih =
+                {lama != null ? DataStasiun.cari(lama.tipe, lama.namaTempat) : null};
+        final boolean[] petaSiap = {false};
+        final Activity aktivitas = requireActivity();
 
         // Nama bawaan: Orang 1 sampai Orang 5, boleh diganti
         edtNama.setText(lama != null ? lama.nama : "Orang " + (daftarOrang.size() + 1));
@@ -152,22 +171,88 @@ public class AnalisisFragment extends Fragment {
         edtTipe.setAdapter(adTipe);
         edtTipe.setText(tipeSekarang[0], false);
 
-        // Kolom cari stasiun, saran hanya dari data dummy sesuai tipe
+        // Kolom cari stasiun
         pasangSaranStasiun(edtStasiun, tipeSekarang[0]);
         if (lama != null) {
             edtStasiun.setText(lama.namaTempat, false);
         }
         edtStasiun.setOnClickListener(x -> edtStasiun.showDropDown());
 
+        // Kartu info di bawah peta
+        Runnable perbaruiInfo = () -> {
+            if (terpilih[0] == null) {
+                txtNamaStasiun.setText(R.string.info_belum_pilih);
+                txtKoordinat.setText(R.string.info_petunjuk);
+            } else {
+                txtNamaStasiun.setText(terpilih[0].nama);
+                txtKoordinat.setText(String.format(Locale.US, "%s · %.4f, %.4f",
+                        terpilih[0].tipe, terpilih[0].lat, terpilih[0].lon));
+            }
+        };
+
+        // Menggambar ulang peta (titik semua stasiun + penanda yang dipilih)
+        Runnable gambarPeta = () -> {
+            if (!petaSiap[0]) return;
+            webPeta.evaluateJavascript("setDaftar('" + jsonStasiun(tipeSekarang[0]) + "',"
+                    + (terpilih[0] == null) + ")", null);
+            if (terpilih[0] != null) {
+                webPeta.evaluateJavascript("setTitik(" + terpilih[0].lat + ","
+                        + terpilih[0].lon + ",'" + terpilih[0].nama + "')", null);
+            }
+        };
+
+        Consumer<DataStasiun.Stasiun> pilihStasiun = s -> {
+            terpilih[0] = s;
+            edtStasiun.setText(s.nama, false);
+            edtStasiun.dismissDropDown();
+            tilStasiun.setError(null);
+            perbaruiInfo.run();
+            gambarPeta.run();
+        };
+
+        // Pilih dari saran pencarian
+        edtStasiun.setOnItemClickListener((parent, v, position, id) -> {
+            String nama = (String) parent.getItemAtPosition(position);
+            DataStasiun.Stasiun s = DataStasiun.cari(tipeSekarang[0], nama);
+            if (s != null) pilihStasiun.accept(s);
+        });
+
+        // Ganti tipe: kosongkan pilihan, peta menampilkan stasiun tipe baru
         edtTipe.setOnItemClickListener((parent, v, position, id) -> {
             String tipeBaru = DataStasiun.TIPE[position];
             if (!tipeBaru.equals(tipeSekarang[0])) {
                 tipeSekarang[0] = tipeBaru;
+                terpilih[0] = null;
                 edtStasiun.setText("");
                 tilStasiun.setError(null);
                 pasangSaranStasiun(edtStasiun, tipeBaru);
+                perbaruiInfo.run();
+                gambarPeta.run();
             }
         });
+
+        // Peta Leaflet di WebView
+        WebSettings ws = webPeta.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        webPeta.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                petaSiap[0] = true;
+                gambarPeta.run();
+            }
+        });
+        // Ketuk titik di peta -> dipanggil dari thread WebView, jadi lewat runOnUiThread
+        webPeta.addJavascriptInterface(new JembatanPeta(nama -> aktivitas.runOnUiThread(() -> {
+            DataStasiun.Stasiun s = DataStasiun.cari(tipeSekarang[0], nama);
+            if (s != null) pilihStasiun.accept(s);
+        })), "Android");
+        webPeta.loadDataWithBaseURL("https://middle.local/", bacaAsset("peta_titik.html"),
+                "text/html", "UTF-8", null);
+
+        perbaruiInfo.run();
+
+        btnTutup.setOnClickListener(x -> dialog.dismiss());
 
         btnSelesai.setOnClickListener(x -> {
             tilNama.setError(null);
@@ -180,7 +265,7 @@ public class AnalisisFragment extends Fragment {
             }
             DataStasiun.Stasiun s = DataStasiun.cari(tipeSekarang[0], edtStasiun.getText().toString());
             if (s == null) {
-                tilStasiun.setError("Pilih stasiun dari daftar");
+                tilStasiun.setError("Pilih stasiun dari daftar atau peta");
                 return;
             }
 
@@ -197,12 +282,70 @@ public class AnalisisFragment extends Fragment {
             render();
         });
 
+        dialog.setOnDismissListener(d -> {
+            if (webPeta.getParent() instanceof ViewGroup) {
+                ((ViewGroup) webPeta.getParent()).removeView(webPeta);
+            }
+            webPeta.destroy();
+        });
+
         dialog.setContentView(isi);
         if (dialog.getWindow() != null) {
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
-        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+
+        // Hampir layar penuh, tidak bisa digeser supaya geser peta tidak menutup dialog
+        FrameLayout sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet != null) {
+            sheet.getLayoutParams().height =
+                    (int) (getResources().getDisplayMetrics().heightPixels * 0.95f);
+        }
+        BottomSheetBehavior<FrameLayout> perilaku = dialog.getBehavior();
+        perilaku.setSkipCollapsed(true);
+        perilaku.setDraggable(false);
+        perilaku.setState(BottomSheetBehavior.STATE_EXPANDED);
         dialog.show();
+    }
+
+    // Daftar stasiun satu tipe dalam bentuk JSON untuk dikirim ke peta
+    private String jsonStasiun(String tipe) {
+        StringBuilder sb = new StringBuilder("[");
+        for (DataStasiun.Stasiun s : DataStasiun.menurutTipe(tipe)) {
+            if (sb.length() > 1) sb.append(",");
+            sb.append("{\"nama\":\"").append(s.nama)
+                    .append("\",\"lat\":").append(s.lat)
+                    .append(",\"lon\":").append(s.lon).append("}");
+        }
+        return sb.append("]").toString();
+    }
+
+    // Membaca file HTML dari folder assets
+    private String bacaAsset(String namaFile) {
+        try (InputStream in = requireContext().getAssets().open(namaFile);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            return out.toString("UTF-8");
+        } catch (IOException e) {
+            return "<html><body>Peta gagal dimuat</body></html>";
+        }
+    }
+
+    // Jembatan JavaScript -> Java (dipanggil saat titik stasiun di peta diketuk)
+    public static class JembatanPeta {
+        private final Consumer<String> aksi;
+
+        JembatanPeta(Consumer<String> aksi) {
+            this.aksi = aksi;
+        }
+
+        @JavascriptInterface
+        public void pilih(String nama) {
+            aksi.accept(nama);
+        }
     }
 
     private void pasangSaranStasiun(AutoCompleteTextView view, String tipe) {

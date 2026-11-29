@@ -48,10 +48,12 @@ public class LoginActivity extends AppCompatActivity {
         btnMasuk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                prosesLogin();
-                Intent in = new Intent(LoginActivity.this, MainActivity.class);
-                startActivity(in);
-                finish();
+                // Pindah halaman hanya kalau login valid
+                if (prosesLogin()) {
+                    Intent in = new Intent(LoginActivity.this, MainActivity.class);
+                    startActivity(in);
+                    finish();
+                }
             }
         });
 
@@ -64,7 +66,8 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void prosesLogin() {
+    // Mengembalikan true kalau email dan kata sandi benar
+    private boolean prosesLogin() {
         String email = edtEmail.getText().toString().trim().toLowerCase();
         String sandi = edtSandi.getText().toString();
 
@@ -81,18 +84,18 @@ public class LoginActivity extends AppCompatActivity {
             valid = false;
         }
         if (!valid) {
-            return;
+            return false;
         }
 
         // Sementara cek ke AppData. Nanti diganti AkunRepository (SQLite).
         String[] data = AppData.akun.get(email);
         if (data == null || !data[1].equals(sandi)) {
             tilSandi.setError("Email atau kata sandi salah");
-            return;
+            return false;
         }
 
         Toast.makeText(this, "Selamat datang, " + data[0], Toast.LENGTH_SHORT).show();
-        // TODO: pindah ke MainActivity (ui/main) setelah dibuat
+        return true;
     }
 
     @Override
