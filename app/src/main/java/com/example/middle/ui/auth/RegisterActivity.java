@@ -14,7 +14,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.middle.AppData;
+import com.example.middle.data.local.AkunRepository;
 import com.example.middle.R;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -25,6 +25,7 @@ public class RegisterActivity extends AppCompatActivity {
     TextInputEditText edtNama, edtEmail, edtSandi, edtUlangi;
     Button btnDaftar;
     ImageButton btnKembali;
+    AkunRepository akunRepo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,6 +33,7 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            akunRepo = new AkunRepository(this);
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -88,7 +90,7 @@ public class RegisterActivity extends AppCompatActivity {
         } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             tilEmail.setError("Format email tidak valid");
             valid = false;
-        } else if (AppData.akun.containsKey(email)) {
+        } else if (akunRepo.emailAda(email)) {
             tilEmail.setError("Email sudah terdaftar");
             valid = false;
         }
@@ -107,12 +109,22 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Simpan akun di memori, lalu kirim balik email ke Login
-        AppData.akun.put(email, new String[]{nama, sandi});
+        // Simpan akun ke database, lalu kirim balik email ke Login
+        if (!akunRepo.daftar(nama, email, sandi)) {
+            Toast.makeText(this, "Gagal menyimpan akun", Toast.LENGTH_SHORT).show();
+            return;
+        }
         Intent hasil = new Intent();
         hasil.putExtra("email", email);
         setResult(RESULT_OK, hasil);
         Toast.makeText(this, "Akun berhasil dibuat", Toast.LENGTH_SHORT).show();
         finish();
+
+
+    }
+    @Override
+    protected void onDestroy() {
+        akunRepo.close();
+        super.onDestroy();
     }
 }

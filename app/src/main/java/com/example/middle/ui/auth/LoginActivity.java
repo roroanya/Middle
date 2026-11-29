@@ -15,7 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.middle.R;
-import com.example.middle.AppData;
+import com.example.middle.data.local.AkunRepository;
 import com.example.middle.ui.main.MainActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -26,6 +26,7 @@ public class LoginActivity extends AppCompatActivity {
     TextInputEditText edtEmail, edtSandi;
     Button btnMasuk;
     TextView txtDaftar;
+    AkunRepository akunRepo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +38,8 @@ public class LoginActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        akunRepo = new AkunRepository(this);
 
         tilEmail = findViewById(R.id.tilEmail);
         tilSandi = findViewById(R.id.tilSandi);
@@ -87,14 +90,14 @@ public class LoginActivity extends AppCompatActivity {
             return false;
         }
 
-        // Sementara cek ke AppData. Nanti diganti AkunRepository (SQLite).
-        String[] data = AppData.akun.get(email);
-        if (data == null || !data[1].equals(sandi)) {
+        // Cek ke database SQLite
+        String nama = akunRepo.masuk(email, sandi);
+        if (nama == null) {
             tilSandi.setError("Email atau kata sandi salah");
             return false;
         }
 
-        Toast.makeText(this, "Selamat datang, " + data[0], Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Selamat datang, " + nama, Toast.LENGTH_SHORT).show();
         return true;
     }
 
@@ -108,5 +111,11 @@ public class LoginActivity extends AppCompatActivity {
             edtSandi.requestFocus();
             Toast.makeText(this, "Akun dibuat, silakan masuk", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        akunRepo.close();
+        super.onDestroy();
     }
 }
