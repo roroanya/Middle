@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_analisis" android:icon="@drawable/ic_search" android:title="@string/nav_analisis" />
+    <item android:id="@+id/nav_peta" android:icon="@drawable/ic_map" android:title="@string/nav_peta" />
+    <item android:id="@+id/nav_riwayat" android:icon="@drawable/ic_history" android:title="@string/nav_riwayat" />
+    <item android:id="@+id/nav_profil" android:icon="@drawable/ic_person" android:title="@string/nav_profil" />
+</menu>
