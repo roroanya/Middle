@@ -1,6 +1,8 @@
 package com.example.middle.model;
 
-public class Orang {
+import java.io.Serializable;
+
+public class Orang implements Serializable {
     public String nama;
     public String tipe;
     public String namaTempat;

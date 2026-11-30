@@ -36,4 +36,27 @@
     <string name="reset">Reset</string>
     <string name="info_belum_pilih">Belum ada stasiun dipilih</string>
     <string name="info_petunjuk">Cari stasiun atau ketuk titik di peta</string>
+    <string name="judul_loading">Mencari tempat yang adil...</string>
+    <string name="langkah_1">Alamat jadi koordinat (Nominatim)</string>
+    <string name="langkah_2">Mencari tempat di sekitar (Overpass)</string>
+    <string name="langkah_3">Menghitung rute transportasi umum</string>
+    <string name="langkah_4">Memberi skor tiap tempat</string>
+    <string name="batal">Batal</string>
+    <string name="judul_saran">3 Saran Tempat</string>
+    <string name="sub_saran">Pilih jenis tempat, lalu lihat 3 saran paling adil</string>
+    <string name="label_jenis">Jenis tempat</string>
+    <string name="jenis_kafe">Kafe</string>
+    <string name="jenis_restoran">Restoran</string>
+    <string name="jenis_mall">Mall</string>
+    <string name="jenis_taman">Taman</string>
+    <string name="paling_adil">Paling adil</string>
+    <string name="simpan_bagikan">Simpan &amp; bagikan</string>
+    <string name="sub_detail">Rute tiap orang menuju titik temu</string>
+    <string name="label_sejenis">Tempat sejenis di sekitar</string>
+    <string name="menu_tampilkan">Tampilkan di peta</string>
+    <string name="menu_simpan">Simpan</string>
+    <string name="menu_batal_simpan">Batal simpan</string>
+    <string name="menu_bagikan">Bagikan</string>
+    <string name="menu_hapus_daftar">Hapus dari daftar</string>
+    <string name="label_rincian">Rincian perjalanan</string>
 </resources>

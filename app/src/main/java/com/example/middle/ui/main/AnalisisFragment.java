@@ -24,6 +24,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.content.Intent;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,9 +35,16 @@ import androidx.fragment.app.Fragment;
 import com.example.middle.R;
 import com.example.middle.data.local.DataStasiun;
 import com.example.middle.model.Orang;
+import com.example.middle.data.local.DataTempat;
+import com.example.middle.model.Kandidat;
+import com.example.middle.ui.hasil.HasilActivity;
+import com.example.middle.util.HitungSkor;
+
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -367,8 +376,72 @@ public class AnalisisFragment extends Fragment {
             Toast.makeText(requireContext(), "Tambahkan minimal 2 orang", Toast.LENGTH_SHORT).show();
             return;
         }
-        // TODO: tampilkan dialog loading lalu jalankan Thread (Nominatim, Overpass, OSRM)
-        Toast.makeText(requireContext(), "Pencarian akan dibuat di langkah berikutnya", Toast.LENGTH_SHORT).show();
+        tampilkanLoading();
+    }
+
+    // Dialog loading + proses hitung di Thread terpisah (Pertemuan 5)
+    private void tampilkanLoading() {
+        View isi = getLayoutInflater().inflate(R.layout.dialog_loading, null);
+        LinearProgressIndicator bar = isi.findViewById(R.id.progressCari);
+        TextView[] txtLangkah = {
+                isi.findViewById(R.id.langkah1), isi.findViewById(R.id.langkah2),
+                isi.findViewById(R.id.langkah3), isi.findViewById(R.id.langkah4)};
+        Button btnBatal = isi.findViewById(R.id.btnBatal);
+
+        final String[] namaLangkah = {
+                getString(R.string.langkah_1), getString(R.string.langkah_2),
+                getString(R.string.langkah_3), getString(R.string.langkah_4)};
+        for (int i = 0; i < 4; i++) {
+            txtLangkah[i].setText("○  " + namaLangkah[i]);
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setView(isi)
+                .setCancelable(false)
+                .create();
+        final boolean[] batalCari = {false};
+        btnBatal.setOnClickListener(x -> {
+            batalCari[0] = true;
+            dialog.dismiss();
+        });
+        dialog.show();
+
+        final Activity aktivitas = requireActivity();
+        final ArrayList<Orang> peserta = new ArrayList<>(daftarOrang);
+        final String teksTanggal = fmtTanggal.format(tanggal.getTime());
+        final String teksJam = jam;
+
+        new Thread(() -> {
+            ArrayList<DataTempat.Tempat> tempat = null;
+            ArrayList<Kandidat> hasil = null;
+            try {
+                for (int i = 0; i < 4; i++) {
+                    Thread.sleep(700);   // simulasi proses, nanti diganti panggilan API
+                    if (batalCari[0]) return;
+                    if (i == 1) tempat = DataTempat.semua();
+                    if (i == 3) hasil = HitungSkor.hitung(peserta, tempat);
+                    final int ke = i;
+                    aktivitas.runOnUiThread(() -> {
+                        txtLangkah[ke].setText("✓  " + namaLangkah[ke]);
+                        bar.setProgress((ke + 1) * 25);
+                    });
+                }
+            } catch (InterruptedException e) {
+                return;
+            }
+
+            final ArrayList<Kandidat> akhir = hasil;
+            aktivitas.runOnUiThread(() -> {
+                if (dialog.isShowing()) dialog.dismiss();
+                if (batalCari[0] || !isAdded()) return;
+                Intent in = new Intent(aktivitas, HasilActivity.class);
+                in.putExtra("hasil", akhir);
+                in.putExtra("orang", peserta);
+                in.putExtra("tanggal", teksTanggal);
+                in.putExtra("jam", teksJam);
+                startActivity(in);
+            });
+        }).start();
     }
 
     private void resetForm() {

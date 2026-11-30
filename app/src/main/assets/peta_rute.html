@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html, body, #peta { height: 100%; margin: 0; padding: 0; }
+    </style>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="peta"></div>
+<script>
+    var peta = L.map('peta').setView([-6.25, 106.82], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(peta);
+
+    var lapis = L.layerGroup().addTo(peta);
+    var fokusMarker = null;
+
+    function titikKecil(p, warna, nama) {
+      L.circleMarker(p, {
+        radius: 5, color: warna, weight: 2, fillColor: '#FFFFFF', fillOpacity: 1
+      }).addTo(lapis).bindTooltip(nama);
+    }
+
+    // Garis menyusuri stasiun per segmen. Jalan kaki = garis titik-titik.
+    function tampilkanRute(json) {
+      var d = JSON.parse(json);
+      lapis.clearLayers();
+      var tujuan = [d.tujuan.lat, d.tujuan.lon];
+      var batas = [tujuan];
+
+      d.orang.forEach(function (o, idx) {
+        o.langkah.forEach(function (l) {
+          var jalan = (l.jenis === 'JALAN');
+          var gaya = { color: o.warna, weight: jalan ? 3 : Math.max(4, 9 - idx * 1.4), opacity: 0.9 };
+          if (jalan) { gaya.dashArray = '2 8'; }
+          L.polyline(l.titik, gaya).addTo(lapis);
+          l.titik.forEach(function (p) { batas.push(p); });
+          if (!jalan) {
+            titikKecil(l.titik[0], o.warna, l.dari);
+            titikKecil(l.titik[l.titik.length - 1], o.warna, l.ke);
+          }
+        });
+        var awal = o.langkah[0].titik[0];
+        L.circleMarker(awal, {
+          radius: 8, color: '#FFFFFF', weight: 2, fillColor: o.warna, fillOpacity: 1
+        }).addTo(lapis).bindTooltip(o.nama + ' · ' + o.menit + ' mnt');
+      });
+
+      L.circleMarker(tujuan, {
+        radius: 10, color: '#FFFFFF', weight: 3, fillColor: '#1B1B3A', fillOpacity: 1
+      }).addTo(lapis).bindTooltip(d.tujuan.nama, { permanent: true, direction: 'top' });
+
+      peta.fitBounds(batas, { padding: [30, 30], animate: false });
+    }
+
+    // Menandai tempat sejenis yang dipilih lewat menu "Tampilkan di peta"
+    function fokus(lat, lon, nama) {
+      if (fokusMarker) { peta.removeLayer(fokusMarker); }
+      fokusMarker = L.circleMarker([lat, lon], {
+        radius: 9, color: '#FFFFFF', weight: 3, fillColor: '#4338CA', fillOpacity: 1
+      }).addTo(peta);
+      fokusMarker.bindTooltip(nama, { permanent: true, direction: 'top' }).openTooltip();
+      peta.setView([lat, lon], 15);
+    }
+</script>
+</body>
+</html>

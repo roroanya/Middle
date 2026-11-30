@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_tampilkan" android:title="@string/menu_tampilkan" />
+    <item android:id="@+id/menu_simpan" android:title="@string/menu_simpan" />
+    <item android:id="@+id/menu_bagikan" android:title="@string/menu_bagikan" />
+    <item android:id="@+id/menu_hapus_daftar" android:title="@string/menu_hapus_daftar" />
+</menu>
