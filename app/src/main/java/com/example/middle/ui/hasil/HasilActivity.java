@@ -8,6 +8,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.ImageButton;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,10 +21,16 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.middle.R;
 import com.example.middle.model.Kandidat;
 import com.example.middle.model.Orang;
+import com.example.middle.util.HasilTerakhir;
+import com.example.middle.data.local.RiwayatRepository;
+import com.example.middle.util.Bunyi;
+import com.example.middle.util.Sesi;
+
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class HasilActivity extends AppCompatActivity {
 
@@ -34,6 +42,7 @@ public class HasilActivity extends AppCompatActivity {
     private String tanggal, jam;
     private String tipeAktif = "Kafe";
     private LinearLayout listSaran;
+    private final HashSet<String> tersimpan = new HashSet<>();
 
     @SuppressWarnings({"unchecked", "deprecation"})
     @Override
@@ -60,6 +69,17 @@ public class HasilActivity extends AppCompatActivity {
             return;
         }
 
+        ImageButton btnKembali = findViewById(R.id.btnKembali);
+        btnKembali.setOnClickListener(x -> finish());   // balik ke Home (Analisis)
+
+        simpanKeHasilTerakhir();   // dipakai tab Peta
+
+        // Hitung pencarian dan bunyikan notifikasi (hanya saat halaman baru dibuka, bukan saat rotasi)
+        if (savedInstanceState == null) {
+            Sesi.tambahPencarian(this);
+            if (Sesi.bunyi(this)) Bunyi.putar(this);
+        }
+
         listSaran = findViewById(R.id.listSaran);
         ChipGroup chipTipe = findViewById(R.id.chipTipe);
         Button btnBagikan = findViewById(R.id.btnBagikan);
@@ -81,6 +101,14 @@ public class HasilActivity extends AppCompatActivity {
 
         btnBagikan.setOnClickListener(x -> bagikan());
         tampilkan();
+    }
+
+    // Menyimpan hasil terbaik untuk ditampilkan di tab Peta
+    private void simpanKeHasilTerakhir() {
+        Kandidat terbaik = semua.get(0);
+        for (Kandidat k : semua) if (k.skor > terbaik.skor) terbaik = k;
+        HasilTerakhir.orang = orang;
+        HasilTerakhir.kandidat = terbaik;
     }
 
     // Menampilkan 3 saran terbaik untuk jenis tempat yang dipilih
@@ -132,9 +160,23 @@ public class HasilActivity extends AppCompatActivity {
             listSaran.addView(kartu);
         }
     }
+    // Simpan saran terbaik jenis yang aktif ke Riwayat (SQLite), sekali per jenis
+    private void simpanRiwayat() {
+        if (!tersimpan.add(tipeAktif)) return;
+        for (Kandidat k : semua) {
+            if (k.tipe.equals(tipeAktif)) {
+                RiwayatRepository repo = new RiwayatRepository(this);
+                repo.simpan(Sesi.email(this), k, orang.size());
+                repo.close();
+                Toast.makeText(this, "Tersimpan ke Riwayat", Toast.LENGTH_SHORT).show();
+                break;
+            }
+        }
+    }
 
     // Bagikan ringkasan lewat aplikasi lain (Intent implisit)
     private void bagikan() {
+        simpanRiwayat();
         StringBuilder sb = new StringBuilder();
         sb.append("Middle - saran ").append(tipeAktif.toLowerCase()).append(" untuk bertemu\n");
         sb.append(tanggal).append(", ").append(jam).append("\n\n");

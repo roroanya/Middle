@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.middle.R;
 import com.example.middle.data.local.AkunRepository;
 import com.example.middle.ui.main.MainActivity;
+import com.example.middle.util.Sesi;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -97,6 +98,7 @@ public class LoginActivity extends AppCompatActivity {
             return false;
         }
 
+        Sesi.masuk(this, email, nama);   // simpan akun yang sedang login
         Toast.makeText(this, "Selamat datang, " + nama, Toast.LENGTH_SHORT).show();
         return true;
     }

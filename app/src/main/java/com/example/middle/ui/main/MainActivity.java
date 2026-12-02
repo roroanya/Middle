@@ -30,9 +30,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Fragment dibuat sekali supaya isi form Analisis tidak hilang saat pindah tab
         fAnalisis = new AnalisisFragment();
-        fPeta = PlaceholderFragment.newInstance("Peta");
-        fRiwayat = PlaceholderFragment.newInstance("Riwayat");
-        fProfil = PlaceholderFragment.newInstance("Profil");
+        fPeta = new PetaFragment();
+        fRiwayat = new RiwayatFragment();
+        fProfil = new ProfilFragment();
 
         BottomNavigationView nav = findViewById(R.id.bottomNav);
         nav.setOnItemSelectedListener(item -> {

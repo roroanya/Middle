@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        html, body, #map { height: 100%; margin: 0; }
+        .pin { width: 26px; height: 26px; border-radius: 50%; color: #fff;
+               font: bold 13px sans-serif; text-align: center; line-height: 26px;
+               border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+        .tempat { width: 22px; height: 22px; border-radius: 50%; background: #111827;
+                  border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+    var map = L.map('map', { preferCanvas: true }).setView([-6.2, 106.82], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
+    }).addTo(map);
+    var grup = L.layerGroup().addTo(map);
+
+    function setData(d) {
+      grup.clearLayers();
+      var semua = [];
+      (d.rute || []).forEach(function (r) {
+        L.polyline(r.titik, {
+          color: r.warna, weight: 4, opacity: 0.85,
+          dashArray: r.jalan ? '2,8' : null
+        }).addTo(grup);
+      });
+      (d.orang || []).forEach(function (o, i) {
+        var ic = L.divIcon({
+          className: '',
+          html: '<div class="pin" style="background:' + o.warna + '">' + (i + 1) + '</div>',
+          iconSize: [26, 26], iconAnchor: [13, 13]
+        });
+        L.marker([o.lat, o.lon], { icon: ic }).bindPopup(o.nama).addTo(grup);
+        semua.push([o.lat, o.lon]);
+      });
+      if (d.tempat) {
+        var ic2 = L.divIcon({
+          className: '', html: '<div class="tempat"></div>',
+          iconSize: [22, 22], iconAnchor: [11, 11]
+        });
+        L.marker([d.tempat.lat, d.tempat.lon], { icon: ic2 })
+          .bindPopup(d.tempat.nama).addTo(grup);
+        semua.push([d.tempat.lat, d.tempat.lon]);
+      }
+      if (semua.length) map.fitBounds(semua, { padding: [40, 40] });
+    }
+</script>
+</body>
+</html>

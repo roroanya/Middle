@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="txtAvatar" type="id" />
+    <item name="txtEmail" type="id" />
+    <item name="txtPencarian" type="id" />
+    <item name="txtTersimpan" type="id" />
+    <item name="cardStasiun" type="id" />
+    <item name="cardBantuan" type="id" />
+    <item name="cardTentang" type="id" />
+    <item name="btnKeluar" type="id" />
+    <item name="chipTitik" type="id" />
+    <item name="txtTitik" type="id" />
+    <item name="txtRadius" type="id" />
+    <item name="txtHasilJudul" type="id" />
+    <item name="listStasiun" type="id" />
+    <item name="txtCatatan" type="id" />
+</resources>
