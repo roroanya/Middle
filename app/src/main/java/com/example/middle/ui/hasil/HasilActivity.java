@@ -60,7 +60,7 @@ public class HasilActivity extends AppCompatActivity {
             return insets;
         });
 
-        semua = (ArrayList<Kandidat>) getIntent().getSerializableExtra("hasil");
+        semua = HasilTerakhir.semua;
         orang = (ArrayList<Orang>) getIntent().getSerializableExtra("orang");
         tanggal = getIntent().getStringExtra("tanggal");
         jam = getIntent().getStringExtra("jam");

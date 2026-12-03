@@ -39,6 +39,8 @@ import com.example.middle.data.local.DataTempat;
 import com.example.middle.model.Kandidat;
 import com.example.middle.ui.hasil.HasilActivity;
 import com.example.middle.util.HitungSkor;
+import com.example.middle.util.CariTempatOsm;
+import com.example.middle.util.HasilTerakhir;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -412,14 +414,15 @@ public class AnalisisFragment extends Fragment {
         final String teksJam = jam;
 
         new Thread(() -> {
-            ArrayList<DataTempat.Tempat> tempat = null;
+            CariTempatOsm.Hasil dataTempat = null;
             ArrayList<Kandidat> hasil = null;
             try {
                 for (int i = 0; i < 4; i++) {
-                    Thread.sleep(700);   // simulasi proses, nanti diganti panggilan API
+                    Thread.sleep(700);
                     if (batalCari[0]) return;
-                    if (i == 1) tempat = DataTempat.semua();
-                    if (i == 3) hasil = HitungSkor.hitung(peserta, tempat);
+                    if (i == 1) dataTempat = CariTempatOsm.cari(peserta);   // Overpass + cadangan
+                    if (batalCari[0]) return;
+                    if (i == 3) hasil = HitungSkor.hitung(peserta, dataTempat.daftar);
                     final int ke = i;
                     aktivitas.runOnUiThread(() -> {
                         txtLangkah[ke].setText("✓  " + namaLangkah[ke]);
@@ -431,11 +434,18 @@ public class AnalisisFragment extends Fragment {
             }
 
             final ArrayList<Kandidat> akhir = hasil;
+            final boolean dariOsm = dataTempat != null && dataTempat.dariOsm;
+            final String alasan = dataTempat != null ? dataTempat.alasan : "";
             aktivitas.runOnUiThread(() -> {
                 if (dialog.isShowing()) dialog.dismiss();
                 if (batalCari[0] || !isAdded()) return;
+                if (!dariOsm) {
+                    Toast.makeText(aktivitas,
+                            "OpenStreetMap gagal (" + alasan + "), memakai data contoh",
+                            Toast.LENGTH_LONG).show();
+                }
+                HasilTerakhir.semua = akhir;   // tidak lewat Intent: datanya besar
                 Intent in = new Intent(aktivitas, HasilActivity.class);
-                in.putExtra("hasil", akhir);
                 in.putExtra("orang", peserta);
                 in.putExtra("tanggal", teksTanggal);
                 in.putExtra("jam", teksJam);

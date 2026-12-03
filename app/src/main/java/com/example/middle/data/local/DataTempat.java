@@ -20,6 +20,10 @@ public class DataTempat {
         }
     }
 
+    public static Tempat buat(String nama, String area, String tipe, double lat, double lon) {
+        return new Tempat(nama, area, tipe, lat, lon);
+    }
+
     public static ArrayList<Tempat> semua() {
         ArrayList<Tempat> d = new ArrayList<>();
 

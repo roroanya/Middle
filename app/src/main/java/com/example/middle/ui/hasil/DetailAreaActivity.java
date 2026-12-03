@@ -33,6 +33,7 @@ import com.example.middle.util.HitungSkor;
 import com.example.middle.model.Langkah;
 import com.example.middle.model.RuteOrang;
 import com.google.android.material.chip.ChipGroup;
+import com.example.middle.util.HasilTerakhir;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -40,6 +41,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Locale;
+
+import org.json.JSONObject;
 
 public class DetailAreaActivity extends AppCompatActivity {
 
@@ -148,11 +151,15 @@ public class DetailAreaActivity extends AppCompatActivity {
 
     // Tempat dengan jenis sama, diurutkan dari yang paling dekat dengan titik temu
     private void cariTempatSejenis() {
-        for (DataTempat.Tempat t : DataTempat.semua()) {
-            if (!t.tipe.equals(tujuan.tipe) || t.nama.equals(tujuan.nama)) continue;
+        ArrayList<Kandidat> sumber = HasilTerakhir.semua;
+        if (sumber == null) return;
+        for (Kandidat k : sumber) {
+            if (!k.tipe.equals(tujuan.tipe)) continue;
+            double jarak = HitungSkor.jarakKm(tujuan.lat, tujuan.lon, k.lat, k.lon);
+            if (jarak < 0.02) continue;   // tempat yang sedang dilihat
             TempatDekat td = new TempatDekat();
-            td.tempat = t;
-            td.jarakKm = HitungSkor.jarakKm(tujuan.lat, tujuan.lon, t.lat, t.lon);
+            td.tempat = DataTempat.buat(k.nama, k.area, k.tipe, k.lat, k.lon);
+            td.jarakKm = jarak;
             daftar.add(td);
         }
         Collections.sort(daftar, (a, b) -> Double.compare(a.jarakKm, b.jarakKm));
@@ -203,7 +210,7 @@ public class DetailAreaActivity extends AppCompatActivity {
             if (id == R.id.menu_tampilkan) {
                 if (petaSiap) {
                     webRute.evaluateJavascript("fokus(" + td.tempat.lat + "," + td.tempat.lon
-                            + ",'" + td.tempat.nama + "')", null);
+                            + "," + JSONObject.quote(td.tempat.nama) + ")", null);
                 }
                 return true;
             } else if (id == R.id.menu_simpan) {
