@@ -34,6 +34,8 @@ import com.example.middle.model.Langkah;
 import com.example.middle.model.RuteOrang;
 import com.google.android.material.chip.ChipGroup;
 import com.example.middle.util.HasilTerakhir;
+import com.example.middle.data.local.FavoritRepository;
+import com.example.middle.util.Sesi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -166,6 +168,14 @@ public class DetailAreaActivity extends AppCompatActivity {
         while (daftar.size() > 3) {
             daftar.remove(daftar.size() - 1);
         }
+
+        // Tandai tempat yang sudah pernah disimpan sebagai favorit
+        FavoritRepository repo = new FavoritRepository(this);
+        String email = Sesi.email(this);
+        for (TempatDekat td : daftar) {
+            td.disimpan = repo.ada(email, td.tempat);
+        }
+        repo.close();
     }
 
     private void tampilkanDaftar() {
@@ -182,10 +192,7 @@ public class DetailAreaActivity extends AppCompatActivity {
             txtJarak.setText(formatJarak(td.jarakKm) + " dari titik temu");
             aturBintang(btnBintang, td.disimpan);
 
-            btnBintang.setOnClickListener(x -> {
-                td.disimpan = !td.disimpan;
-                aturBintang(btnBintang, td.disimpan);
-            });
+            btnBintang.setOnClickListener(x -> ubahFavorit(td, btnBintang));
             kartu.setOnClickListener(x -> tampilkanMenu(kartu, td, btnBintang));
             listTempat.addView(kartu);
         }
@@ -214,8 +221,7 @@ public class DetailAreaActivity extends AppCompatActivity {
                 }
                 return true;
             } else if (id == R.id.menu_simpan) {
-                td.disimpan = !td.disimpan;
-                aturBintang(btnBintang, td.disimpan);
+                ubahFavorit(td, btnBintang);
                 Toast.makeText(this, td.disimpan ? "Disimpan" : "Simpanan dibatalkan",
                         Toast.LENGTH_SHORT).show();
                 return true;
@@ -240,6 +246,20 @@ public class DetailAreaActivity extends AppCompatActivity {
         in.setType("text/plain");
         in.putExtra(Intent.EXTRA_TEXT, teks);
         startActivity(Intent.createChooser(in, "Bagikan lewat"));
+    }
+
+    // Simpan atau batalkan favorit di SQLite, lalu perbarui tampilan bintang
+    private void ubahFavorit(TempatDekat td, TextView bintang) {
+        FavoritRepository repo = new FavoritRepository(this);
+        String email = Sesi.email(this);
+        if (td.disimpan) {
+            repo.hapus(email, td.tempat);
+        } else {
+            repo.tambah(email, td.tempat);
+        }
+        repo.close();
+        td.disimpan = !td.disimpan;
+        aturBintang(bintang, td.disimpan);
     }
 
     private void aturBintang(TextView bintang, boolean aktif) {

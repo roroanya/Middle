@@ -20,11 +20,15 @@ import com.example.middle.ui.profil.BantuanActivity;
 import com.example.middle.ui.profil.StasiunTerdekatActivity;
 import com.example.middle.ui.profil.TentangActivity;
 import com.example.middle.util.Sesi;
+import com.example.middle.data.local.FavoritRepository;
+import com.example.middle.ui.profil.FavoritActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
 
 public class ProfilFragment extends Fragment {
 
-    private TextView txtAvatar, txtNama, txtEmail, txtPencarian, txtTersimpan;
+    private TextView txtAvatar, txtNama, txtEmail, txtPencarian, txtTersimpan, txtFavorit;
 
     @Nullable
     @Override
@@ -41,6 +45,8 @@ public class ProfilFragment extends Fragment {
         txtEmail = view.findViewById(R.id.txtEmail);
         txtPencarian = view.findViewById(R.id.txtPencarian);
         txtTersimpan = view.findViewById(R.id.txtTersimpan);
+        txtFavorit = view.findViewById(R.id.txtFavorit);
+        view.findViewById(R.id.cardFavorit).setOnClickListener(x -> buka(FavoritActivity.class));
 
         ImageButton btnMenu = view.findViewById(R.id.btnMenu);
         btnMenu.setOnClickListener(x -> {
@@ -80,6 +86,32 @@ public class ProfilFragment extends Fragment {
         RiwayatRepository repo = new RiwayatRepository(requireContext());
         txtTersimpan.setText(String.valueOf(repo.hitung(email)));
         repo.close();
+
+        FavoritRepository favorit = new FavoritRepository(requireContext());
+        txtFavorit.setText(String.valueOf(favorit.hitung(email)));
+        favorit.close();
+    }
+
+    // Daftar tempat favorit dalam dialog
+    private void tampilkanFavorit() {
+        FavoritRepository repo = new FavoritRepository(requireContext());
+        ArrayList<FavoritRepository.Item> data = repo.semua(Sesi.email(requireContext()));
+        repo.close();
+
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Tempat favorit")
+                .setPositiveButton("Tutup", null);
+        if (data.isEmpty()) {
+            dialog.setMessage("Belum ada tempat favorit. Ketuk bintang pada tempat di halaman Detail.");
+        } else {
+            String[] baris = new String[data.size()];
+            for (int i = 0; i < data.size(); i++) {
+                FavoritRepository.Item it = data.get(i);
+                baris[i] = it.nama + ", " + it.area + " (" + it.tipe + ")";
+            }
+            dialog.setItems(baris, null);
+        }
+        dialog.show();
     }
 
     private void buka(Class<?> tujuan) {
