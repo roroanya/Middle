@@ -22,6 +22,7 @@ import com.example.middle.ui.profil.TentangActivity;
 import com.example.middle.util.Sesi;
 import com.example.middle.data.local.FavoritRepository;
 import com.example.middle.ui.profil.FavoritActivity;
+import com.example.middle.ui.profil.TersimpanActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -47,6 +48,7 @@ public class ProfilFragment extends Fragment {
         txtTersimpan = view.findViewById(R.id.txtTersimpan);
         txtFavorit = view.findViewById(R.id.txtFavorit);
         view.findViewById(R.id.cardFavorit).setOnClickListener(x -> buka(FavoritActivity.class));
+        view.findViewById(R.id.cardTersimpan).setOnClickListener(x -> buka(TersimpanActivity.class));
 
         ImageButton btnMenu = view.findViewById(R.id.btnMenu);
         btnMenu.setOnClickListener(x -> {
