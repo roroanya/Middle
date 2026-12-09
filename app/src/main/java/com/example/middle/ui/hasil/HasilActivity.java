@@ -25,6 +25,8 @@ import com.example.middle.util.HasilTerakhir;
 import com.example.middle.data.local.RiwayatRepository;
 import com.example.middle.util.Bunyi;
 import com.example.middle.util.Sesi;
+import com.example.middle.data.local.PencarianRepository;
+import com.example.middle.util.BukaAnalisis;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
@@ -76,7 +78,7 @@ public class HasilActivity extends AppCompatActivity {
 
         // Hitung pencarian dan bunyikan notifikasi (hanya saat halaman baru dibuka, bukan saat rotasi)
         if (savedInstanceState == null) {
-            Sesi.tambahPencarian(this);
+            simpanPencarian();
             if (Sesi.bunyi(this)) Bunyi.putar(this);
         }
 
@@ -166,7 +168,8 @@ public class HasilActivity extends AppCompatActivity {
         for (Kandidat k : semua) {
             if (k.tipe.equals(tipeAktif)) {
                 RiwayatRepository repo = new RiwayatRepository(this);
-                repo.simpan(Sesi.email(this), k, orang.size());
+                repo.simpan(Sesi.email(this), k, orang.size(),
+                        BukaAnalisis.serialisasi(k), BukaAnalisis.serialisasi(orang));
                 repo.close();
                 Toast.makeText(this, "Tersimpan ke Riwayat", Toast.LENGTH_SHORT).show();
                 break;
@@ -195,5 +198,23 @@ public class HasilActivity extends AppCompatActivity {
         in.setType("text/plain");
         in.putExtra(Intent.EXTRA_TEXT, sb.toString());
         startActivity(Intent.createChooser(in, "Bagikan lewat"));
+    }
+
+    // Catat pencarian ke riwayat pencarian (SQLite)
+    private void simpanPencarian() {
+        StringBuilder asal = new StringBuilder();
+        for (int i = 0; i < orang.size(); i++) {
+            if (i > 0) asal.append(", ");
+            asal.append(orang.get(i).namaTempat);
+        }
+        Kandidat k = HasilTerakhir.kandidat;
+        String rencana = (tanggal != null ? tanggal : "") + ", " + (jam != null ? jam : "");
+
+        PencarianRepository repo = new PencarianRepository(this);
+        repo.simpan(Sesi.email(this), orang.size(), asal.toString(), rencana,
+                k != null ? k.nama + ", " + k.area : "",
+                k != null ? (int) Math.round(k.skor) : 0,
+                BukaAnalisis.serialisasi(k), BukaAnalisis.serialisasi(orang));
+        repo.close();
     }
 }

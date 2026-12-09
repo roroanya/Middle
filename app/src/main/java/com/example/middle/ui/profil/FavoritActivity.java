@@ -16,6 +16,8 @@ import com.example.middle.data.local.FavoritRepository;
 import com.example.middle.util.Sesi;
 import com.example.middle.util.Tepi;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.util.ArrayList;
 
 public class FavoritActivity extends AppCompatActivity {
@@ -54,13 +56,20 @@ public class FavoritActivity extends AppCompatActivity {
             ((TextView) kartu.findViewById(R.id.txtInfo)).setText(it.area + " · " + it.tipe);
 
             // Ketuk bintang untuk menghapus dari favorit
-            kartu.findViewById(R.id.btnHapus).setOnClickListener(x -> {
-                FavoritRepository r = new FavoritRepository(this);
-                r.hapusById(it.id);
-                r.close();
-                Toast.makeText(this, "Dihapus dari favorit", Toast.LENGTH_SHORT).show();
-                muatDaftar();
-            });
+            kartu.findViewById(R.id.btnHapus).setOnClickListener(x ->
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Hapus dari favorit?")
+                            .setMessage(it.nama + ", " + it.area)
+                            .setNegativeButton("Batal", null)
+                            .setPositiveButton("Hapus", (d, w) -> {
+                                FavoritRepository r = new FavoritRepository(this);
+                                r.hapusById(it.id);
+                                r.close();
+                                Toast.makeText(this, "Dihapus dari favorit",
+                                        Toast.LENGTH_SHORT).show();
+                                muatDaftar();
+                            })
+                            .show());
             listFavorit.addView(kartu);
         }
     }

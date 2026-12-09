@@ -5,8 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,18 +12,18 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.middle.R;
+import com.example.middle.data.local.FavoritRepository;
+import com.example.middle.data.local.PencarianRepository;
 import com.example.middle.data.local.RiwayatRepository;
 import com.example.middle.ui.auth.LoginActivity;
 import com.example.middle.ui.profil.BantuanActivity;
-import com.example.middle.ui.profil.StasiunTerdekatActivity;
-import com.example.middle.ui.profil.TentangActivity;
-import com.example.middle.util.Sesi;
-import com.example.middle.data.local.FavoritRepository;
+import com.example.middle.ui.profil.EditProfilActivity;
 import com.example.middle.ui.profil.FavoritActivity;
+import com.example.middle.ui.profil.PencarianActivity;
+import com.example.middle.ui.profil.TentangActivity;
 import com.example.middle.ui.profil.TersimpanActivity;
+import com.example.middle.util.Sesi;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
-import java.util.ArrayList;
 
 public class ProfilFragment extends Fragment {
 
@@ -47,28 +45,11 @@ public class ProfilFragment extends Fragment {
         txtPencarian = view.findViewById(R.id.txtPencarian);
         txtTersimpan = view.findViewById(R.id.txtTersimpan);
         txtFavorit = view.findViewById(R.id.txtFavorit);
-        view.findViewById(R.id.cardFavorit).setOnClickListener(x -> buka(FavoritActivity.class));
+
+        view.findViewById(R.id.cardAkun).setOnClickListener(x -> buka(EditProfilActivity.class));
+        view.findViewById(R.id.cardPencarian).setOnClickListener(x -> buka(PencarianActivity.class));
         view.findViewById(R.id.cardTersimpan).setOnClickListener(x -> buka(TersimpanActivity.class));
-
-        ImageButton btnMenu = view.findViewById(R.id.btnMenu);
-        btnMenu.setOnClickListener(x -> {
-            PopupMenu popup = new PopupMenu(requireContext(), btnMenu);
-            popup.getMenuInflater().inflate(R.menu.menu_profil, popup.getMenu());
-            popup.setOnMenuItemClickListener(item -> {
-                int id = item.getItemId();
-                if (id == R.id.menu_stasiun) {
-                    buka(StasiunTerdekatActivity.class);
-                } else if (id == R.id.menu_bantuan) {
-                    buka(BantuanActivity.class);
-                } else if (id == R.id.menu_tentang) {
-                    buka(TentangActivity.class);
-                }
-                return true;
-            });
-            popup.show();
-        });
-
-        view.findViewById(R.id.cardStasiun).setOnClickListener(x -> buka(StasiunTerdekatActivity.class));
+        view.findViewById(R.id.cardFavorit).setOnClickListener(x -> buka(FavoritActivity.class));
         view.findViewById(R.id.cardBantuan).setOnClickListener(x -> buka(BantuanActivity.class));
         view.findViewById(R.id.cardTentang).setOnClickListener(x -> buka(TentangActivity.class));
         view.findViewById(R.id.btnKeluar).setOnClickListener(x -> konfirmasiKeluar());
@@ -83,37 +64,18 @@ public class ProfilFragment extends Fragment {
         txtAvatar.setText(nama.substring(0, 1).toUpperCase());
         String email = Sesi.email(requireContext());
         txtEmail.setText(email.isEmpty() ? "-" : email);
-        txtPencarian.setText(String.valueOf(Sesi.pencarian(requireContext())));
 
-        RiwayatRepository repo = new RiwayatRepository(requireContext());
-        txtTersimpan.setText(String.valueOf(repo.hitung(email)));
-        repo.close();
+        PencarianRepository pencarian = new PencarianRepository(requireContext());
+        txtPencarian.setText(String.valueOf(pencarian.hitung(email)));
+        pencarian.close();
+
+        RiwayatRepository riwayat = new RiwayatRepository(requireContext());
+        txtTersimpan.setText(String.valueOf(riwayat.hitung(email)));
+        riwayat.close();
 
         FavoritRepository favorit = new FavoritRepository(requireContext());
         txtFavorit.setText(String.valueOf(favorit.hitung(email)));
         favorit.close();
-    }
-
-    // Daftar tempat favorit dalam dialog
-    private void tampilkanFavorit() {
-        FavoritRepository repo = new FavoritRepository(requireContext());
-        ArrayList<FavoritRepository.Item> data = repo.semua(Sesi.email(requireContext()));
-        repo.close();
-
-        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Tempat favorit")
-                .setPositiveButton("Tutup", null);
-        if (data.isEmpty()) {
-            dialog.setMessage("Belum ada tempat favorit. Ketuk bintang pada tempat di halaman Detail.");
-        } else {
-            String[] baris = new String[data.size()];
-            for (int i = 0; i < data.size(); i++) {
-                FavoritRepository.Item it = data.get(i);
-                baris[i] = it.nama + ", " + it.area + " (" + it.tipe + ")";
-            }
-            dialog.setItems(baris, null);
-        }
-        dialog.show();
     }
 
     private void buka(Class<?> tujuan) {

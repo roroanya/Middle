@@ -70,6 +70,24 @@ public class AkunRepository extends SQLiteOpenHelper {
         }
     }
 
+    // Ubah nama, email, dan (opsional) kata sandi. sandiBaru null = kata sandi tidak diganti.
+    public boolean ubah(String emailLama, String nama, String emailBaru, String sandiBaru) {
+        ContentValues v = new ContentValues();
+        v.put("nama", nama);
+        v.put("email", emailBaru);
+        if (sandiBaru != null) {
+            String garam = buatGaram();
+            v.put("garam", garam);
+            v.put("sandi_hash", hash(sandiBaru, garam));
+        }
+        try {
+            return getWritableDatabase().update("akun", v, "email = ?",
+                    new String[]{emailLama}) == 1;
+        } catch (android.database.sqlite.SQLiteConstraintException e) {
+            return false;   // email bentrok dengan akun lain
+        }
+    }
+
     private String buatGaram() {
         byte[] b = new byte[16];
         new SecureRandom().nextBytes(b);

@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
+import com.example.middle.util.BukaAnalisis;
+
 public class RiwayatFragment extends Fragment {
 
     private final SimpleDateFormat fmt =
@@ -73,6 +75,7 @@ public class RiwayatFragment extends Fragment {
 
             ImageButton btnMenu = kartu.findViewById(R.id.btnMenu);
             btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
+            kartu.setOnClickListener(x -> BukaAnalisis.riwayat(requireContext(), it.id));
             listRiwayat.addView(kartu);
         }
     }

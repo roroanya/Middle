@@ -13,7 +13,7 @@ import java.util.ArrayList;
 public class RiwayatRepository extends SQLiteOpenHelper {
 
     private static final String DB_NAMA = "middle_riwayat.db";
-    private static final int DB_VERSI = 1;
+    private static final int DB_VERSI = 2;
 
     public static class Item {
         public long id;
@@ -36,16 +36,21 @@ public class RiwayatRepository extends SQLiteOpenHelper {
                 + "tipe TEXT, "
                 + "jumlah INTEGER, "
                 + "skor INTEGER, "
-                + "waktu INTEGER)");
+                + "waktu INTEGER, "
+                + "kandidat BLOB, "
+                + "orang BLOB)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int lama, int baru) {
-        db.execSQL("DROP TABLE IF EXISTS riwayat");
-        onCreate(db);
+        if (lama < 2) {
+            db.execSQL("ALTER TABLE riwayat ADD COLUMN kandidat BLOB");
+            db.execSQL("ALTER TABLE riwayat ADD COLUMN orang BLOB");
+        }
     }
 
-    public void simpan(String email, Kandidat k, int jumlahOrang) {
+    public void simpan(String email, Kandidat k, int jumlahOrang,
+                       byte[] kandidatBlob, byte[] orangBlob) {
         ContentValues v = new ContentValues();
         v.put("email", email);
         v.put("nama", k.nama);
@@ -54,6 +59,8 @@ public class RiwayatRepository extends SQLiteOpenHelper {
         v.put("jumlah", jumlahOrang);
         v.put("skor", (int) Math.round(k.skor));
         v.put("waktu", System.currentTimeMillis());
+        v.put("kandidat", kandidatBlob);
+        v.put("orang", orangBlob);
         getWritableDatabase().insert("riwayat", null, v);
     }
 
@@ -77,6 +84,16 @@ public class RiwayatRepository extends SQLiteOpenHelper {
         return hasil;
     }
 
+    // {kandidat, orang} dalam bentuk byte; null kalau catatan lama belum menyimpannya
+    public byte[][] ambilAnalisis(long id) {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT kandidat, orang FROM riwayat WHERE id = ?",
+                new String[]{String.valueOf(id)})) {
+            if (!c.moveToFirst()) return null;
+            return new byte[][]{c.getBlob(0), c.getBlob(1)};
+        }
+    }
+
     public void hapus(long id) {
         getWritableDatabase().delete("riwayat", "id = ?", new String[]{String.valueOf(id)});
     }
@@ -86,5 +103,11 @@ public class RiwayatRepository extends SQLiteOpenHelper {
                 "SELECT COUNT(*) FROM riwayat WHERE email = ?", new String[]{email})) {
             return c.moveToFirst() ? c.getInt(0) : 0;
         }
+    }
+
+    // Dipanggil saat pengguna mengganti email akunnya
+    public void ubahEmail(String lama, String baru) {
+        getWritableDatabase().execSQL("UPDATE riwayat SET email = ? WHERE email = ?",
+                new Object[]{baru, lama});
     }
 }

@@ -105,4 +105,12 @@ public class FavoritRepository extends SQLiteOpenHelper {
         }
         return hasil;
     }
+
+    // Dipanggil saat pengguna mengganti email akunnya (kolom kunci diawali email)
+    public void ubahEmail(String lama, String baru) {
+        getWritableDatabase().execSQL(
+                "UPDATE favorit SET email = ?, kunci = ? || substr(kunci, length(?) + 1) "
+                        + "WHERE email = ?",
+                new Object[]{baru, baru, lama, lama});
+    }
 }

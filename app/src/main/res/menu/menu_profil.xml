@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/menu_stasiun" android:title="Stasiun Terdekat" />
-    <item android:id="@+id/menu_bantuan" android:title="Bantuan" />
-    <item android:id="@+id/menu_tentang" android:title="Tentang" />
-</menu>

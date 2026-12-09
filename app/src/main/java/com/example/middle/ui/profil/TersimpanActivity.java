@@ -1,5 +1,7 @@
 package com.example.middle.ui.profil;
 
+import com.example.middle.util.BukaAnalisis;
+
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -68,6 +70,7 @@ public class TersimpanActivity extends AppCompatActivity {
 
             ImageButton btnMenu = kartu.findViewById(R.id.btnMenu);
             btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
+            kartu.setOnClickListener(x -> BukaAnalisis.riwayat(this, it.id));
             listTersimpan.addView(kartu);
         }
     }
