@@ -71,7 +71,7 @@ public class AnalisisFragment extends Fragment {
     private final SimpleDateFormat fmtBulan = new SimpleDateFormat("MMMM yyyy", lokal);
 
     private Calendar tanggal = Calendar.getInstance();
-    private String jam = "14.00";
+    private String jam = "06.00";
     private View kartuDipilih;
 
     private TextView txtTanggal, txtJam, btnTambahOrang;
@@ -457,7 +457,7 @@ public class AnalisisFragment extends Fragment {
     private void resetForm() {
         daftarOrang.clear();
         tanggal = Calendar.getInstance();
-        jam = "14.00";
+        jam = "06.00";
         perbaruiTanggalJam();
         render();
     }

@@ -56,16 +56,21 @@
             android:screenOrientation="portrait" />
 
         <activity android:name=".ui.profil.FavoritActivity"
-            android:exported="false" android:screenOrientation="portrait" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity android:name=".ui.profil.TersimpanActivity"
-            android:exported="false" android:screenOrientation="portrait" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity android:name=".ui.profil.PencarianActivity"
-            android:exported="false" android:screenOrientation="portrait" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
-        <activity android:name=".ui.profil.EditProfilActivity"
-            android:exported="false" android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.profil.PengaturanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
     </application>
 

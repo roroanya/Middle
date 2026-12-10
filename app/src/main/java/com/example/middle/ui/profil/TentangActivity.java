@@ -54,21 +54,8 @@ public class TentangActivity extends AppCompatActivity {
 
         isi.addView(teks("Tim penyusun", 15, R.color.text_primary, true, 16));
         for (String[] t : TIM) {
-            LinearLayout baris = new LinearLayout(this);
-            baris.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(6);
-            baris.setLayoutParams(lp);
-
-            TextView nama = teks(t[0], 13, R.color.text_primary, false, 0);
-            nama.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            TextView nim = teks(t[1], 12, R.color.text_secondary, false, 0);
-            nim.setGravity(Gravity.END);
-            baris.addView(nama);
-            baris.addView(nim);
-            isi.addView(baris);
+            isi.addView(teks(t[0], 13, R.color.text_primary, true, 10));
+            isi.addView(teks(t[1], 12, R.color.text_secondary, false, 0));
         }
         isi.addView(teks("UAS Pemrograman Aplikasi Bergerak · Unika Atma Jaya 2026",
                 11, R.color.text_secondary, false, 16));

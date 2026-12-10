@@ -17,9 +17,9 @@ import com.example.middle.data.local.PencarianRepository;
 import com.example.middle.data.local.RiwayatRepository;
 import com.example.middle.ui.auth.LoginActivity;
 import com.example.middle.ui.profil.BantuanActivity;
-import com.example.middle.ui.profil.EditProfilActivity;
 import com.example.middle.ui.profil.FavoritActivity;
 import com.example.middle.ui.profil.PencarianActivity;
+import com.example.middle.ui.profil.PengaturanActivity;
 import com.example.middle.ui.profil.TentangActivity;
 import com.example.middle.ui.profil.TersimpanActivity;
 import com.example.middle.util.Sesi;
@@ -46,10 +46,10 @@ public class ProfilFragment extends Fragment {
         txtTersimpan = view.findViewById(R.id.txtTersimpan);
         txtFavorit = view.findViewById(R.id.txtFavorit);
 
-        view.findViewById(R.id.cardAkun).setOnClickListener(x -> buka(EditProfilActivity.class));
         view.findViewById(R.id.cardPencarian).setOnClickListener(x -> buka(PencarianActivity.class));
         view.findViewById(R.id.cardTersimpan).setOnClickListener(x -> buka(TersimpanActivity.class));
         view.findViewById(R.id.cardFavorit).setOnClickListener(x -> buka(FavoritActivity.class));
+        view.findViewById(R.id.cardPengaturan).setOnClickListener(x -> buka(PengaturanActivity.class));
         view.findViewById(R.id.cardBantuan).setOnClickListener(x -> buka(BantuanActivity.class));
         view.findViewById(R.id.cardTentang).setOnClickListener(x -> buka(TentangActivity.class));
         view.findViewById(R.id.btnKeluar).setOnClickListener(x -> konfirmasiKeluar());
@@ -65,13 +65,13 @@ public class ProfilFragment extends Fragment {
         String email = Sesi.email(requireContext());
         txtEmail.setText(email.isEmpty() ? "-" : email);
 
-        PencarianRepository pencarian = new PencarianRepository(requireContext());
-        txtPencarian.setText(String.valueOf(pencarian.hitung(email)));
-        pencarian.close();
+        PencarianRepository p = new PencarianRepository(requireContext());
+        txtPencarian.setText(String.valueOf(p.hitung(email)));
+        p.close();
 
-        RiwayatRepository riwayat = new RiwayatRepository(requireContext());
-        txtTersimpan.setText(String.valueOf(riwayat.hitung(email)));
-        riwayat.close();
+        RiwayatRepository repo = new RiwayatRepository(requireContext());
+        txtTersimpan.setText(String.valueOf(repo.hitung(email)));
+        repo.close();
 
         FavoritRepository favorit = new FavoritRepository(requireContext());
         txtFavorit.setText(String.valueOf(favorit.hitung(email)));
