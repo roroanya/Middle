@@ -1,15 +1,15 @@
 package com.example.middle.ui.profil;
 
-import com.example.middle.util.BukaAnalisis;
-
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.middle.R;
 import com.example.middle.data.local.RiwayatRepository;
+import com.example.middle.util.BukaAnalisis;
 import com.example.middle.util.Sesi;
 import com.example.middle.util.Tepi;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -33,8 +34,10 @@ public class TersimpanActivity extends AppCompatActivity {
 
     private final SimpleDateFormat fmt =
             new SimpleDateFormat("d MMM", Locale.forLanguageTag("id-ID"));
-    private LinearLayout listTersimpan;
+    private ListView listTersimpan;
     private TextView txtJumlah, txtKosong;
+    private final ArrayList<RiwayatRepository.Item> data = new ArrayList<>();
+    private TersimpanAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,31 +51,26 @@ public class TersimpanActivity extends AppCompatActivity {
         txtJumlah = findViewById(R.id.txtJumlah);
         txtKosong = findViewById(R.id.txtKosong);
 
+        adapter = new TersimpanAdapter();
+        listTersimpan.setAdapter(adapter);
+        // Ketuk item -> tampilkan hasil analisis
+        listTersimpan.setOnItemClickListener((parent, view, position, id) ->
+                BukaAnalisis.riwayat(this, data.get(position).id));
+
         muatDaftar();
     }
 
     private void muatDaftar() {
-        listTersimpan.removeAllViews();
         RiwayatRepository repo = new RiwayatRepository(this);
-        ArrayList<RiwayatRepository.Item> data = repo.semua(Sesi.email(this));
+        ArrayList<RiwayatRepository.Item> baru = repo.semua(Sesi.email(this));
         repo.close();
 
-        txtJumlah.setText(data.size() + " hasil disimpan");
+        data.clear();
+        data.addAll(baru);
+        adapter.notifyDataSetChanged();
+
+        txtJumlah.setText(data.size() + " hasil disimpan · ketuk untuk melihat analisis");
         txtKosong.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
-
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (RiwayatRepository.Item it : data) {
-            View kartu = inflater.inflate(R.layout.item_riwayat, listTersimpan, false);
-            ((TextView) kartu.findViewById(R.id.txtNama)).setText(it.nama + ", " + it.area);
-            ((TextView) kartu.findViewById(R.id.txtInfo)).setText(
-                    it.jumlah + " orang · " + it.tipe + " · skor " + it.skor);
-            ((TextView) kartu.findViewById(R.id.txtTanggal)).setText(fmt.format(new Date(it.waktu)));
-
-            ImageButton btnMenu = kartu.findViewById(R.id.btnMenu);
-            btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
-            kartu.setOnClickListener(x -> BukaAnalisis.riwayat(this, it.id));
-            listTersimpan.addView(kartu);
-        }
     }
 
     // Popup menu titik tiga: Hapus riwayat ini / Batal
@@ -107,5 +105,42 @@ public class TersimpanActivity extends AppCompatActivity {
                     muatDaftar();
                 })
                 .show();
+    }
+
+    // Adapter: data riwayat -> tampilan item_riwayat
+    private class TersimpanAdapter extends BaseAdapter {
+
+        @Override
+        public int getCount() {
+            return data.size();
+        }
+
+        @Override
+        public RiwayatRepository.Item getItem(int position) {
+            return data.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return data.get(position).id;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            if (convertView == null) {
+                convertView = LayoutInflater.from(TersimpanActivity.this)
+                        .inflate(R.layout.item_riwayat, parent, false);
+            }
+            RiwayatRepository.Item it = getItem(position);
+            ((TextView) convertView.findViewById(R.id.txtNama)).setText(it.nama + ", " + it.area);
+            ((TextView) convertView.findViewById(R.id.txtInfo)).setText(
+                    it.jumlah + " orang · " + it.tipe + " · skor " + it.skor);
+            ((TextView) convertView.findViewById(R.id.txtTanggal))
+                    .setText(fmt.format(new Date(it.waktu)));
+
+            ImageButton btnMenu = convertView.findViewById(R.id.btnMenu);
+            btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
+            return convertView;
+        }
     }
 }

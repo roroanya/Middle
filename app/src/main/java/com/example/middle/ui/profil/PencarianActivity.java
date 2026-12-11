@@ -6,8 +6,10 @@ import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,9 +20,9 @@ import androidx.core.content.ContextCompat;
 
 import com.example.middle.R;
 import com.example.middle.data.local.PencarianRepository;
+import com.example.middle.util.BukaAnalisis;
 import com.example.middle.util.Sesi;
 import com.example.middle.util.Tepi;
-import com.example.middle.util.BukaAnalisis;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
@@ -32,8 +34,10 @@ public class PencarianActivity extends AppCompatActivity {
 
     private final SimpleDateFormat fmt =
             new SimpleDateFormat("d MMM, HH.mm", Locale.forLanguageTag("id-ID"));
-    private LinearLayout listPencarian;
+    private ListView listPencarian;
     private TextView txtJumlah, txtKosong;
+    private final ArrayList<PencarianRepository.Item> data = new ArrayList<>();
+    private PencarianAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,35 +51,26 @@ public class PencarianActivity extends AppCompatActivity {
         txtJumlah = findViewById(R.id.txtJumlah);
         txtKosong = findViewById(R.id.txtKosong);
 
+        adapter = new PencarianAdapter();
+        listPencarian.setAdapter(adapter);
+        // Ketuk item -> tampilkan peta analisis
+        listPencarian.setOnItemClickListener((parent, view, position, id) ->
+                BukaAnalisis.pencarian(this, data.get(position).id));
+
         muatDaftar();
     }
 
     private void muatDaftar() {
-        listPencarian.removeAllViews();
         PencarianRepository repo = new PencarianRepository(this);
-        ArrayList<PencarianRepository.Item> data = repo.semua(Sesi.email(this));
+        ArrayList<PencarianRepository.Item> baru = repo.semua(Sesi.email(this));
         repo.close();
 
-        txtJumlah.setText(data.size() + " pencarian");
+        data.clear();
+        data.addAll(baru);
+        adapter.notifyDataSetChanged();
+
+        txtJumlah.setText(data.size() + " pencarian · ketuk untuk melihat peta analisis");
         txtKosong.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
-
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (PencarianRepository.Item it : data) {
-            View kartu = inflater.inflate(R.layout.item_riwayat, listPencarian, false);
-            ((TextView) kartu.findViewById(R.id.txtNama)).setText(it.asal);
-
-            String info = it.jumlah + " orang · " + it.rencana;
-            if (it.terbaik != null && !it.terbaik.isEmpty()) {
-                info += "\nTerbaik: " + it.terbaik + " (skor " + it.skor + ")";
-            }
-            ((TextView) kartu.findViewById(R.id.txtInfo)).setText(info);
-            ((TextView) kartu.findViewById(R.id.txtTanggal)).setText(fmt.format(new Date(it.waktu)));
-
-            ImageButton btnMenu = kartu.findViewById(R.id.btnMenu);
-            btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
-            kartu.setOnClickListener(x -> BukaAnalisis.pencarian(this, it.id));
-            listPencarian.addView(kartu);
-        }
     }
 
     private void tampilkanMenu(View jangkar, PencarianRepository.Item it) {
@@ -105,5 +100,46 @@ public class PencarianActivity extends AppCompatActivity {
             return true;
         });
         popup.show();
+    }
+
+    // Adapter: data pencarian -> tampilan item_riwayat
+    private class PencarianAdapter extends BaseAdapter {
+
+        @Override
+        public int getCount() {
+            return data.size();
+        }
+
+        @Override
+        public PencarianRepository.Item getItem(int position) {
+            return data.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return data.get(position).id;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            if (convertView == null) {
+                convertView = LayoutInflater.from(PencarianActivity.this)
+                        .inflate(R.layout.item_riwayat, parent, false);
+            }
+            PencarianRepository.Item it = getItem(position);
+            ((TextView) convertView.findViewById(R.id.txtNama)).setText(it.asal);
+
+            String info = it.jumlah + " orang · " + it.rencana;
+            if (it.terbaik != null && !it.terbaik.isEmpty()) {
+                info += "\nTerbaik: " + it.terbaik + " (skor " + it.skor + ")";
+            }
+            ((TextView) convertView.findViewById(R.id.txtInfo)).setText(info);
+            ((TextView) convertView.findViewById(R.id.txtTanggal))
+                    .setText(fmt.format(new Date(it.waktu)));
+
+            ImageButton btnMenu = convertView.findViewById(R.id.btnMenu);
+            btnMenu.setOnClickListener(x -> tampilkanMenu(btnMenu, it));
+            return convertView;
+        }
     }
 }
