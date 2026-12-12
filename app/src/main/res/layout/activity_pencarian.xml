@@ -56,7 +56,8 @@
         android:layout_marginTop="16dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:divider="@null"
-        android:dividerHeight="0dp"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="12dp"
+        android:paddingBottom="16dp"
         android:scrollbars="none" />
 </LinearLayout>
