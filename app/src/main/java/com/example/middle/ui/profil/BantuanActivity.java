@@ -29,8 +29,8 @@ public class BantuanActivity extends AppCompatActivity {
         video = findViewById(R.id.videoPanduan);
         TextView txtKosong = findViewById(R.id.txtVideoKosong);
 
-        // Video diambil dari res/raw/panduan.mp4 (kalau belum ada, tampil pesan)
-        int res = getResources().getIdentifier("panduan", "raw", getPackageName());
+        // Video diambil dari res/raw/tutorial_penggunaan.mp4 (kalau belum ada, tampil pesan)
+        int res = getResources().getIdentifier("tutorial_penggunaan", "raw", getPackageName());
         if (res != 0) {
             video.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + res));
             MediaController mc = new MediaController(this);

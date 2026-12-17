@@ -52,13 +52,13 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="210dp"
-                android:background="#1A1A2E">
+                android:layout_height="650dp">
 
                 <VideoView
                     android:id="@+id/videoPanduan"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center" />
 
                 <TextView
                     android:id="@+id/txtVideoKosong"
@@ -66,7 +66,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:padding="16dp"
-                    android:text="Video panduan belum ditambahkan (res/raw/panduan.mp4)"
+                    android:text="Video panduan belum ditambahkan (res/raw/tutorial_penggunaan.mp4)"
                     android:textColor="@color/white"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -75,7 +75,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:text="Ketuk video untuk memutar atau menjeda."
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
